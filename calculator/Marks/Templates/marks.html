@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- saved from url=(0042)file:///Users/anubhav/Downloads/marks.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Student Marks Tracker</title>
+    <style>
+        body { font-family: sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; }
+        input { display: block; margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+        button { padding: 10px 24px; background: #28a745; color: white; border: none; cursor: pointer; margin-top: 10px; font-size: 15px; }
+        .result { background: #f0fff4; padding: 16px; margin: 20px 0; border-left: 4px solid #28a745; }
+        .result table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .result td { padding: 6px 10px; border-bottom: 1px solid #ddd; }
+        .error { color: red; margin-top: 10px; }
+        .history-card { background: #f9f9f9; padding: 12px; margin-top: 8px; border-radius: 4px; display: flex; justify-content: space-between; }
+        .grade { font-size: 22px; font-weight: bold; }
+        .A\+ { color: #006400; }
+        .A  { color: #228B22; }
+        .B  { color: #007bff; }
+        .C  { color: #fd7e14; }
+        .D  { color: darkorange; }
+        .F  { color: red; }
+        h1  { color: #333; }
+    </style>
+</head>
+<body>
+
+    <h1>Student Marks Tracker</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label>Student Name</label>
+        <input type="text" name="name" placeholder="e.g. Rahul Sharma" required="">
+
+        <label>Roll Number</label>
+        <input type="text" name="roll_number" placeholder="e.g. 2024CS101" required="">
+
+        <label>Maths Marks (out of 100)</label>
+        <input type="number" name="maths" placeholder="e.g. 85" min="0" max="100" step="0.1" required="">
+
+        <label>Science Marks (out of 100)</label>
+        <input type="number" name="science" placeholder="e.g. 78" min="0" max="100" step="0.1" required="">
+
+        <label>English Marks (out of 100)</label>
+        <input type="number" name="english" placeholder="e.g. 90" min="0" max="100" step="0.1" required="">
+
+        <button type="submit">Calculate Result</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if result %}
+        <div class="result">
+            <h2>Result for {{ result.name }}</h2>
+            <table>
+                <tbody><tr><td>Roll Number</td><td>{{ result.roll_number }}</td></tr>
+                <tr><td>Maths</td><td>{{ result.maths }}</td></tr>
+                <tr><td>Science</td><td>{{ result.science }}</td></tr>
+                <tr><td>English</td><td>{{ result.english }}</td></tr>
+                <tr><td>Total</td><td>{{ result.total }} / 300</td></tr>
+                <tr><td>Percentage</td><td>{{ result.percentage }}%</td></tr>
+                <tr><td>Grade</td><td><span class="grade {{ result.grade }}">{{ result.grade }}</span></td></tr>
+            </tbody></table>
+        </div>
+    {% endif %}
+
+    <h3>Last 5 Records</h3>
+    {% for student in history %}
+        <div class="history-card">
+            <div>
+                <strong>{{ student.name }}</strong> — Roll: {{ student.roll_number }}<br>
+                Maths: {{ student.maths }} | Science: {{ student.science }} | English: {{ student.english }}
+            </div>
+            <div style="text-align:right;">
+                <span class="grade {{ student.grade }}">{{ student.grade }}</span><br>
+                <small>{{ student.percentage }}%</small>
+            </div>
+        </div>
+    {% empty %}
+        <p>No records yet.</p>
+    {% endfor %}
+
+
+
+</body></html>
